@@ -1,6 +1,7 @@
 // FluentAvalonia 3 prefixes its types with "FA"; 2.x, the last line built for net6.0 and
 // used by the Windows 7 build, does not. These aliases let the shared C# code use the
 // 3.x names on both. Compiled only for net6.0.
+
 global using FAAppWindow = FluentAvalonia.UI.Windowing.AppWindow;
 global using FAContentDialog = FluentAvalonia.UI.Controls.ContentDialog;
 global using FAContentDialogButton = FluentAvalonia.UI.Controls.ContentDialogButton;

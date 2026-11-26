@@ -8,8 +8,10 @@ using DualSenseClient.Controllers.DualSense.Audio;
 using DualSenseClient.Controllers.Devices;
 using DualSenseClient.GUI.Services;
 using DualSenseClient.Logging;
+
 #if NET8_0_OR_GREATER
 using SoundFlow.Abstracts;
+
 #else
 // The net6.0 (Windows 7) build never constructs this type, so its fields are never assigned there.
 #pragma warning disable CS0649
@@ -360,7 +362,10 @@ public sealed partial class AudioPlayerItem : ObservableObject, IDisposable
     /// Never called: the net6.0 (Windows 7) build has no audio engine, so it never creates an
     /// audio player. The type only exists there for the views that bind to it.
     /// </summary>
-    private AudioPlayerItem() => throw new PlatformNotSupportedException("Audio playback needs .NET 8 or later.");
+    private AudioPlayerItem()
+    {
+        throw new PlatformNotSupportedException("Audio playback needs .NET 8 or later.");
+    }
 #endif
 
     /// <summary>
