@@ -8,7 +8,9 @@ using DualSenseClient.Controllers.Profiles;
 using DualSenseClient.Controllers.SpecialActions;
 using DualSenseClient.Settings;
 using DualSenseClient.Settings.Sections;
+#if NET8_0_OR_GREATER
 using SoundFlow.Abstracts;
+#endif
 
 namespace DualSenseClient.GUI.Services;
 
@@ -40,10 +42,12 @@ public sealed class SpecialActionCoordinator : IDisposable
     /// </summary>
     private readonly IProfileActivation _profileActivation;
 
+#if NET8_0_OR_GREATER
     /// <summary>
     /// The shared audio engine used to decode special action sound files.
     /// </summary>
     private readonly AudioEngine _audioEngine;
+#endif
 
     /// <summary>
     /// Owns the per-controller special action engines, shared with the emulation output path.
@@ -88,20 +92,29 @@ public sealed class SpecialActionCoordinator : IDisposable
     /// <param name="engines">The per-controller engine registry, also used by the emulation output path.</param>
     /// <param name="popups">Shows battery notifications raised by special actions.</param>
     public SpecialActionCoordinator(IControllerTracker tracker, SpecialActionService service, ControllerInfoService controllerService,
-        IProfileActivation profileActivation, AudioEngine audioEngine, SpecialActionEngineRegistry engines, INotificationPopupService popups)
+        IProfileActivation profileActivation,
+#if NET8_0_OR_GREATER
+        AudioEngine audioEngine,
+#endif
+        SpecialActionEngineRegistry engines, INotificationPopupService popups)
     {
         _tracker = tracker;
         _service = service;
         _controllerService = controllerService;
         _profileActivation = profileActivation;
+#if NET8_0_OR_GREATER
         _audioEngine = audioEngine;
+#endif
         _engines = engines;
         _popups = popups;
         _tracker.ControllersChanged += OnControllersChanged;
         _service.SpecialActionsChanged += OnSpecialActionsChanged;
 
         _engines.ProfileProvider = ResolveProfile;
+        // Without a sound player factory the net6.0 (Windows 7) build skips special action sounds.
+#if NET8_0_OR_GREATER
         _engines.SoundPlayerFactory = device => new DualSenseSpecialActionSoundPlayer(device, _audioEngine);
+#endif
         _engines.UpdateActions(_service.Settings.Actions);
         ReconcileControllers();
     }

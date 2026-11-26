@@ -21,6 +21,11 @@ using DualSenseClient.Hid;
 using DualSenseClient.Settings;
 using DualSenseClient.Settings.Sections;
 
+#if !NET8_0_OR_GREATER
+// Avalonia 11 (the net6.0 Windows 7 build) names this type NativeMenuItemToggleType.
+using MenuItemToggleType = Avalonia.Controls.NativeMenuItemToggleType;
+#endif
+
 namespace DualSenseClient.GUI.Services;
 
 /// <summary>

@@ -11,7 +11,9 @@ using DualSenseClient.Settings;
 using DualSenseClient.Settings.Sections;
 using DualSenseClient.Emulation;
 using DualSenseClient.Emulation.Core;
+#if NET8_0_OR_GREATER
 using SoundFlow.Abstracts;
+#endif
 
 namespace DualSenseClient.Controllers.Emulation;
 
@@ -109,13 +111,14 @@ public sealed class EmulationService : IEmulationService
 
     /// <summary>
     /// Whether virtual controller emulation is available on this platform. Disabled on
-    /// Linux for now.
+    /// Linux for now, and on Windows before 10 (the Windows 7 build).
     /// </summary>
     public static bool IsSupported
     {
         get
         {
-            return !OperatingSystem.IsLinux();
+            // usbip-win2, which attaches the virtual controllers, needs Windows 10 or later.
+            return !OperatingSystem.IsLinux() && (!OperatingSystem.IsWindows() || OperatingSystem.IsWindowsVersionAtLeast(10));
         }
     }
 
@@ -135,7 +138,9 @@ public sealed class EmulationService : IEmulationService
     private readonly Func<EmulationServer> _emulationServerFactory;
 
     private readonly SpecialActionEngineRegistry _specialActions;
+#if NET8_0_OR_GREATER
     private readonly AudioEngine _audioEngine;
+#endif
 
     /// <summary>
     /// Resolves the executable selected as the forwarded-audio application to a live
@@ -210,13 +215,18 @@ public sealed class EmulationService : IEmulationService
     /// </summary>
     public EmulationService(IControllerTracker tracker, IHidDeviceEnumerator enumerator,
         ControllerInfoService controllerInfo,
-        AudioEngine audioEngine, SpecialActionEngineRegistry specialActions, AudioApplicationService audioApplications,
+#if NET8_0_OR_GREATER
+        AudioEngine audioEngine,
+#endif
+        SpecialActionEngineRegistry specialActions, AudioApplicationService audioApplications,
         Func<EmulationServer> emulationServerFactory, IVirtualControllerFactory virtualFactory)
     {
         _tracker = tracker;
         _enumerator = enumerator;
         _controllerInfo = controllerInfo;
+#if NET8_0_OR_GREATER
         _audioEngine = audioEngine;
+#endif
         _specialActions = specialActions;
         _audioApplications = audioApplications;
         _emulationServerFactory = emulationServerFactory;
@@ -1056,10 +1066,14 @@ public sealed class EmulationService : IEmulationService
     /// </summary>
     private DualSenseAudioForwarder CreateAudioForwarder(DualSenseDeviceOutputs outputs, EmulationSettings? emulation)
     {
+#if NET8_0_OR_GREATER
         DualSenseUsbAudioTarget? usbTarget = _audioEngine is not null
                                              && DualSenseAudioForwarder.ShouldUseUsbTarget(outputs.ConnectionType)
             ? new DualSenseUsbAudioTarget(_audioEngine, new DualSenseAudioEndpointFinder(_audioEngine))
             : null;
+#else
+        DualSenseUsbAudioTarget? usbTarget = null;
+#endif
         DualSenseAudioForwarder forwarder = new DualSenseAudioForwarder(outputs, usbTarget);
         if (emulation is not null)
         {
@@ -1235,7 +1249,13 @@ public sealed class EmulationService : IEmulationService
         }
         else
         {
+#if NET8_0_OR_GREATER
             capture = new SystemOutputAudioCapture(_audioEngine, forwarder);
+#else
+            // The system-output loopback is captured through SoundFlow, which needs .NET 8.
+            _log.Warning(entry.Device.Info.ProductName + ": capturing the system output is not available in this build");
+            return;
+#endif
         }
 
         // Suspend the controller capture before the direct capture starts feeding: the

@@ -17,6 +17,11 @@ using DualSenseClient.Logging;
 using DualSenseClient.Settings;
 using DualSenseClient.Settings.Sections;
 
+#if !NET8_0_OR_GREATER
+// FluentAvalonia 2 (the net6.0 Windows 7 build) has its own unprefixed AppSplashScreen.
+using AppSplashScreen = DualSenseClient.GUI.Controls.AppSplashScreen;
+#endif
+
 namespace DualSenseClient.GUI.Views;
 
 /// <summary>

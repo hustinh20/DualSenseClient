@@ -1,15 +1,32 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFrameworks>net10.0;net6.0</TargetFrameworks>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
     <ItemGroup>
       <PackageReference Include="Concentus" Version="2.2.2"/>
+    </ItemGroup>
+
+    <!-- SoundFlow only ships net8.0+, so the net6.0 (Windows 7) build has no audio features. -->
+    <ItemGroup Condition="'$(TargetFramework)' != 'net6.0'">
       <PackageReference Include="SoundFlow" Version="1.4.2"/>
       <PackageReference Include="SoundFlow.Codecs.FFMpeg" Version="1.4.2" />
+    </ItemGroup>
+
+    <!-- Without SoundFlow the net6.0 build swaps its SoundFlow-backed audio types for inert stand-ins. -->
+    <ItemGroup Condition="'$(TargetFramework)' != 'net6.0'">
+      <Compile Remove="DualSense\Audio\Unavailable\**"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(TargetFramework)' == 'net6.0'">
+      <Compile Remove="DualSense\Audio\SeekableAudioSource.cs"/>
+      <Compile Remove="DualSense\Audio\DualSenseAudioEndpointFinder.cs"/>
+      <Compile Remove="DualSense\Audio\DualSenseAudioPlayer.cs"/>
+      <Compile Remove="DualSense\Audio\SystemOutputAudioCapture.cs"/>
+      <Compile Remove="DualSense\Audio\DualSenseUsbAudioTarget.cs"/>
     </ItemGroup>
 
     <ItemGroup>

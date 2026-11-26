@@ -8,7 +8,12 @@ using DualSenseClient.Controllers.DualSense.Audio;
 using DualSenseClient.Controllers.Devices;
 using DualSenseClient.GUI.Services;
 using DualSenseClient.Logging;
+#if NET8_0_OR_GREATER
 using SoundFlow.Abstracts;
+#else
+// The net6.0 (Windows 7) build never constructs this type, so its fields are never assigned there.
+#pragma warning disable CS0649
+#endif
 
 namespace DualSenseClient.GUI.Models.Items;
 
@@ -318,6 +323,7 @@ public sealed partial class AudioPlayerItem : ObservableObject, IDisposable
         }
     }
 
+#if NET8_0_OR_GREATER
     /// <summary>
     /// Creates the audio player for the given DualSense, or for desktop-only output when
     /// <paramref name="device"/> is <c>null</c> (non-DualSense controllers or none).
@@ -349,6 +355,13 @@ public sealed partial class AudioPlayerItem : ObservableObject, IDisposable
         };
         _optionsDebounceTimer.Tick += OnOptionsDebounceTick;
     }
+#else
+    /// <summary>
+    /// Never called: the net6.0 (Windows 7) build has no audio engine, so it never creates an
+    /// audio player. The type only exists there for the views that bind to it.
+    /// </summary>
+    private AudioPlayerItem() => throw new PlatformNotSupportedException("Audio playback needs .NET 8 or later.");
+#endif
 
     /// <summary>
     /// Loads an audio file and starts playback immediately, stopping any current playback.

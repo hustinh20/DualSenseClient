@@ -17,9 +17,11 @@ using DualSenseClient.HidHide;
 using DualSenseClient.Logging;
 using DualSenseClient.Settings;
 using DualSenseClient.Emulation;
+#if NET8_0_OR_GREATER
 using SoundFlow.Abstracts;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Codecs.FFMpeg;
+#endif
 
 namespace DualSenseClient.GUI.Services;
 
@@ -61,15 +63,18 @@ public abstract class ServiceConfigurator
         services.AddSingleton<AutoProfileCoordinator>();
         services.AddSingleton<ControllerIllustrationService>();
 
+#if NET8_0_OR_GREATER
         // Audio engine (SoundFlow/MiniAudio). One shared engine owns the WASAPI context,
         // the device list, and the codec registry; the FFmpeg codec adds decoding for
-        // formats beyond the core wav/mp3/flac set.
+        // formats beyond the core wav/mp3/flac set. SoundFlow needs .NET 8, so the
+        // net6.0 (Windows 7) build has no engine and no audio playback.
         services.AddSingleton<AudioEngine>(_ =>
         {
             AudioEngine engine = new MiniAudioEngine();
             engine.RegisterCodecFactory(new FFmpegCodecFactory());
             return engine;
         });
+#endif
 
         // Per-application audio: enumerates the apps currently producing audio and
         // resolves a stored executable path to a live process for process-loopback capture.

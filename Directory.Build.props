@@ -4,4 +4,23 @@
         <NightlyBuild>false</NightlyBuild>
         <DefineConstants Condition="'$(NightlyBuild)' == 'true'">$(DefineConstants);NIGHTLY_BUILD</DefineConstants>
     </PropertyGroup>
+
+    <!--
+        net6.0 is the newest runtime that still starts on Windows 7 SP1 and only exists for
+        the 32-bit Windows 7 build. It is out of support, so keep the language version in
+        step with net10.0 and silence the end-of-life warning instead of failing on it.
+    -->
+    <PropertyGroup Condition="'$(TargetFramework)' == 'net6.0'">
+        <LangVersion>latest</LangVersion>
+        <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    </PropertyGroup>
+
+    <!--
+        Internal stand-ins for the newer BCL types the code uses, compiled into each net6.0 assembly.
+        TimeProvider and ITimer are built in from .NET 8; Microsoft.Bcl.TimeProvider backports them.
+    -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'net6.0'">
+        <PackageReference Include="Microsoft.Bcl.TimeProvider" Version="8.0.1"/>
+        <Compile Include="$(MSBuildThisFileDirectory)source/Compatibility/**/*.cs" LinkBase="Compatibility"/>
+    </ItemGroup>
 </Project>

@@ -16,7 +16,9 @@ using DualSenseClient.GUI.Models.Items;
 using DualSenseClient.GUI.Controls;
 using DualSenseClient.GUI.Services;
 using DualSenseClient.Hid;
+#if NET8_0_OR_GREATER
 using SoundFlow.Abstracts;
+#endif
 using DualSenseClient.Logging;
 using DualSenseClient.Settings;
 using DualSenseClient.Settings.Sections;
@@ -66,7 +68,9 @@ public partial class EmulationPageViewModel : ObservableObject
     /// <summary>
     /// The shared audio engine backing the selected controller's audio player.
     /// </summary>
+#if NET8_0_OR_GREATER
     private readonly AudioEngine _audioEngine;
+#endif
 
     /// <summary>
     /// Tracks the previous device item so its event subscriptions are released on replacement.
@@ -1783,7 +1787,9 @@ public partial class EmulationPageViewModel : ObservableObject
     public EmulationPageViewModel()
     {
         _mainViewModel = App.Services.GetRequiredService<MainViewModel>();
+#if NET8_0_OR_GREATER
         _audioEngine = App.Services.GetRequiredService<AudioEngine>();
+#endif
         _controllerService = App.Services.GetRequiredService<ControllerInfoService>();
         _illustrationService = App.Services.GetRequiredService<ControllerIllustrationService>();
         _emulation = App.Services.GetRequiredService<IEmulationService>();
@@ -1848,7 +1854,11 @@ public partial class EmulationPageViewModel : ObservableObject
         _previousItem = CurrentDevice;
         NormalizeUnsupportedMode();
         RefreshEmulationModes();
+#if NET8_0_OR_GREATER
         MonitorState = selected is not null ? new InputMonitorItem(selected, _audioEngine) : null;
+#else
+        MonitorState = selected is not null ? new InputMonitorItem(selected) : null;
+#endif
         _previousMonitorState = MonitorState;
 
         string storedSkin = selected is null ? string.Empty : _controllerService.GetSkin(CurrentKey) ?? string.Empty;

@@ -46,7 +46,7 @@ internal sealed class Program
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
-#if DEBUG
+#if DEBUG && NET8_0_OR_GREATER
             .WithDeveloperTools()
 #endif
             .LogToTrace();

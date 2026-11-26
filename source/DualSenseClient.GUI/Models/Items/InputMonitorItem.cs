@@ -9,7 +9,9 @@ using DualSenseClient.Controllers.Devices;
 using DualSenseClient.GUI.Services;
 using DualSenseClient.Settings.Sections;
 using DualSenseClient.Hid;
+#if NET8_0_OR_GREATER
 using SoundFlow.Abstracts;
+#endif
 
 namespace DualSenseClient.GUI.Models.Items;
 
@@ -1832,6 +1834,7 @@ public sealed partial class InputMonitorItem : ObservableObject, IControllerMoni
         }
     }
 
+#if NET8_0_OR_GREATER
     /// <summary>
     /// Creates a new input monitor item for the given controller and subscribes to its
     /// input events.
@@ -1842,6 +1845,7 @@ public sealed partial class InputMonitorItem : ObservableObject, IControllerMoni
         : this(controller, new AudioPlayerItem(controller.Device as DualSenseDevice, engine))
     {
     }
+#endif
 
     /// <summary>
     /// Creates a new input monitor item for the given controller without an audio player,

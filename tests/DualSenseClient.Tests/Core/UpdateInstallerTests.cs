@@ -11,6 +11,7 @@ public class UpdateInstallerTests
     [TestCase(UpdateTarget.Windows, "DualSenseClient.zip", "DualSenseClient.exe", false)]
     [TestCase(UpdateTarget.Linux, "DualSenseClient-linux.zip", "DualSenseClient", true)]
     [TestCase(UpdateTarget.AppImage, "DualSenseClient.AppImage", null, true)]
+    [TestCase(UpdateTarget.Windows7, "DualSenseClient-win7-x86.zip", "DualSenseClient.exe", false)]
     public void Target_SelectsPlatformAsset(UpdateTarget target, string asset, string? entry, bool exec) =>
         Assert.That(UpdateInstaller.Target(target), Is.EqualTo(new UpdateAsset(asset, entry, exec)));
 
@@ -30,7 +31,8 @@ public class UpdateInstallerTests
             {
                 ["DualSenseClient.zip"] = download("DualSenseClient.zip"),
                 ["DualSenseClient-linux.zip"] = download("DualSenseClient-linux.zip"),
-                ["DualSenseClient.AppImage"] = download("DualSenseClient.AppImage")
+                ["DualSenseClient.AppImage"] = download("DualSenseClient.AppImage"),
+                ["DualSenseClient-win7-x86.zip"] = download("DualSenseClient-win7-x86.zip")
             });
 
         Assert.Multiple(() =>
@@ -38,7 +40,16 @@ public class UpdateInstallerTests
             Assert.That(release.GetAssetUrl(UpdateTarget.Windows), Is.EqualTo(download("DualSenseClient.zip")));
             Assert.That(release.GetAssetUrl(UpdateTarget.Linux), Is.EqualTo(download("DualSenseClient-linux.zip")));
             Assert.That(release.GetAssetUrl(UpdateTarget.AppImage), Is.EqualTo(download("DualSenseClient.AppImage")));
+            Assert.That(release.GetAssetUrl(UpdateTarget.Windows7), Is.EqualTo(download("DualSenseClient-win7-x86.zip")));
         });
+    }
+
+    [Test]
+    public void Detect_OnWindows_SelectsTheRegularWindowsAsset()
+    {
+        // The test host runs the net10.0 build; only the net6.0 (Windows 7) build may pick Windows7.
+        Assume.That(OperatingSystem.IsWindows(), Is.True);
+        Assert.That(UpdateInstaller.Detect(@"C:\Apps\DualSenseClient.exe"), Is.EqualTo(UpdateTarget.Windows));
     }
 
     [Test]

@@ -6,7 +6,6 @@ using System.IO;
 using Avalonia.Threading;
 using DualSenseClient.Controllers.DualSense.Audio;
 using DualSenseClient.Controllers.Emulation;
-using SoundFlow.Abstracts;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;

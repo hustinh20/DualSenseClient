@@ -1,13 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFrameworks>net10.0;net6.0</TargetFrameworks>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Nefarius.Drivers.HidHide" Version="3.4.0" />
+        <PackageReference Include="Nefarius.Drivers.HidHide" Version="3.4.0" Condition="'$(TargetFramework)' != 'net6.0'" />
+        <!-- 3.x depends on Microsoft.Extensions 9+/10 packages that do not support net6.0; 2.4.1 is the last line built for it. -->
+        <PackageReference Include="Nefarius.Drivers.HidHide" Version="2.4.1" Condition="'$(TargetFramework)' == 'net6.0'" />
+        <!-- Lifts 2.4.1's transitive System.Text.Json 8.0.4 past its high-severity advisory (GHSA-8g4q-xg66-9fp4). -->
+        <PackageReference Include="System.Text.Json" Version="8.0.6" Condition="'$(TargetFramework)' == 'net6.0'" />
     </ItemGroup>
 
 <ItemGroup>

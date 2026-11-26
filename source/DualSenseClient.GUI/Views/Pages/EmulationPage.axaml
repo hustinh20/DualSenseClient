@@ -341,7 +341,7 @@
                                    Description="{DynamicResource EmulationPage.Audio.Description}"
                                    IconSource="{icm:SymbolIconSource Symbol=MusicNote2}"
                                    IsExpanded="False"
-                                   IsVisible="{Binding HasDevice}">
+                                   IsVisible="{Binding MonitorState.Audio, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <ui:FASettingsExpanderItem Content="{DynamicResource EmulationPage.Audio.File}">
                     <ui:FASettingsExpanderItem.Footer>
                         <StackPanel Orientation="Horizontal"

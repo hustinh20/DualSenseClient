@@ -73,10 +73,10 @@ public struct VhciAttachRequest
         _serial = default;
         _wskEvents = 0;
 
-        Encoding.UTF8.GetBytes(busId, _busId);
-        Encoding.UTF8.GetBytes(service, _service);
-        Encoding.UTF8.GetBytes(host, _host);
-        Encoding.UTF8.GetBytes(serial, _serial);
+        Encoding.UTF8.GetBytes(busId, AsBytes(ref _busId, Utf8Buffer32.Length));
+        Encoding.UTF8.GetBytes(service, AsBytes(ref _service, Utf8Buffer32.Length));
+        Encoding.UTF8.GetBytes(host, AsBytes(ref _host, Utf8Buffer1025.Length));
+        Encoding.UTF8.GetBytes(serial, AsBytes(ref _serial, Utf8Buffer16.Length));
         _wskEvents = wskEvents ? (byte)1 : (byte)0;
     }
 
@@ -95,27 +95,48 @@ public struct VhciAttachRequest
             throw new ArgumentException($"The destination must be at least {SizeInBytes} bytes long.", nameof(destination));
         }
 
-        MemoryMarshal.Write(destination, in this);
+        // Copied through a span view because MemoryMarshal.Write takes 'in' on .NET 8+ but 'ref' on net6.0.
+        MemoryMarshal.AsBytes(MemoryMarshal.CreateSpan(ref this, 1)).CopyTo(destination);
     }
 
+    /// <summary>
+    /// Views a fixed-size buffer field as bytes. Explicitly sized structs stand in for inline
+    /// arrays, which need .NET 8 and would break the net6.0 (Windows 7) build.
+    /// </summary>
+    /// <typeparam name="TBuffer">The fixed-size buffer struct.</typeparam>
+    /// <param name="buffer">The buffer field.</param>
+    /// <param name="length">Size of the buffer in bytes.</param>
+    /// <returns>A span over the buffer bytes.</returns>
+    private static Span<byte> AsBytes<TBuffer>(ref TBuffer buffer, int length)
+        where TBuffer : struct => MemoryMarshal.CreateSpan(ref Unsafe.As<TBuffer, byte>(ref buffer), length);
+
     /// <summary>Fixed 32-byte UTF-8 string buffer (BUS_ID_SIZE / NI_MAXSERV sized fields).</summary>
-    [InlineArray(32)]
+    [StructLayout(LayoutKind.Sequential, Size = Length)]
     private struct Utf8Buffer32
     {
+        /// <summary>Size of the buffer in bytes.</summary>
+        public const int Length = 32;
+
         private byte _element0;
     }
 
     /// <summary>Fixed 1025-byte UTF-8 string buffer (NI_MAXHOST sized host field).</summary>
-    [InlineArray(1025)]
+    [StructLayout(LayoutKind.Sequential, Size = Length)]
     private struct Utf8Buffer1025
     {
+        /// <summary>Size of the buffer in bytes.</summary>
+        public const int Length = 1025;
+
         private byte _element0;
     }
 
     /// <summary>Fixed 16-byte UTF-8 string buffer (SERIAL_BUFSZ sized serial field).</summary>
-    [InlineArray(16)]
+    [StructLayout(LayoutKind.Sequential, Size = Length)]
     private struct Utf8Buffer16
     {
+        /// <summary>Size of the buffer in bytes.</summary>
+        public const int Length = 16;
+
         private byte _element0;
     }
 }

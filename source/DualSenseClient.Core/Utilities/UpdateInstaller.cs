@@ -30,7 +30,12 @@ public enum UpdateTarget
     /// <summary>
     /// Self-contained Linux AppImage.
     /// </summary>
-    AppImage
+    AppImage,
+
+    /// <summary>
+    /// Windows 7 zip containing the self-contained 32-bit (net6.0) single-file exe.
+    /// </summary>
+    Windows7
 }
 
 /// <summary>
@@ -74,10 +79,21 @@ public static class UpdateInstaller
     }
 
     /// <summary>
+    /// The Windows target of this build. The net6.0 build is the Windows 7 build and must only
+    /// update to itself: the regular Windows asset needs .NET 10, which does not start there.
+    /// </summary>
+    private const UpdateTarget WindowsTarget =
+#if NET8_0_OR_GREATER
+        UpdateTarget.Windows;
+#else
+        UpdateTarget.Windows7;
+#endif
+
+    /// <summary>
     /// Detects the update target for the running process.
     /// </summary>
     public static UpdateTarget Detect(string? processPath) =>
-        OperatingSystem.IsWindows() ? UpdateTarget.Windows
+        OperatingSystem.IsWindows() ? WindowsTarget
         : IsAppImage(processPath) ? UpdateTarget.AppImage
         : UpdateTarget.Linux;
 
@@ -89,6 +105,7 @@ public static class UpdateInstaller
         {
             UpdateTarget.Windows => new UpdateAsset("DualSenseClient.zip", "DualSenseClient.exe", false),
             UpdateTarget.AppImage => new UpdateAsset("DualSenseClient.AppImage", null, true),
+            UpdateTarget.Windows7 => new UpdateAsset("DualSenseClient-win7-x86.zip", "DualSenseClient.exe", false),
             _ => new UpdateAsset("DualSenseClient-linux.zip", "DualSenseClient", true)
         };
 
@@ -185,6 +202,8 @@ public static class UpdateInstaller
     /// </summary>
     public static void MakeExecutable(string path)
     {
+        // File.SetUnixFileMode needs .NET 7; the net6.0 build only targets Windows 7.
+#if NET7_0_OR_GREATER
         if (!OperatingSystem.IsWindows())
         {
             File.SetUnixFileMode(path,
@@ -192,6 +211,7 @@ public static class UpdateInstaller
                 | UnixFileMode.GroupRead | UnixFileMode.GroupExecute
                 | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
         }
+#endif
     }
 
     /// <summary>
