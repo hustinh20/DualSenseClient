@@ -46,6 +46,12 @@ jobs:
           name: "DualSenseClient-linux"
           path: ./publish/desktop-linux
 
+      - name: Download Windows 7 artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: "DualSenseClient-win7-x86"
+          path: ./publish/desktop-win7
+
       - name: Download AppImage artifact
         uses: actions/download-artifact@v8
         with:
@@ -56,11 +62,12 @@ jobs:
         run: |
           Compress-Archive -Path .\publish\desktop\* -DestinationPath .\DualSenseClient.zip
           Compress-Archive -Path .\publish\desktop-linux\* -DestinationPath .\DualSenseClient-linux.zip
+          Compress-Archive -Path .\publish\desktop-win7\* -DestinationPath .\DualSenseClient-win7-x86.zip
 
       - name: Write SHA256 checksums
         shell: pwsh
         run: |
-          foreach ($f in @("DualSenseClient.zip", "DualSenseClient-linux.zip")) {
+          foreach ($f in @("DualSenseClient.zip", "DualSenseClient-linux.zip", "DualSenseClient-win7-x86.zip")) {
             $h = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
             "$h  $f" | Out-File -FilePath "$f.sha256" -Encoding ascii -NoNewline
           }
@@ -177,7 +184,7 @@ jobs:
           $tag = "$versionPrefix$($maxN + 1).$shaShort"
 
           Write-Host "Creating pre-release $tag ..."
-          gh release create $tag DualSenseClient.zip DualSenseClient-linux.zip .\publish\appimage\DualSenseClient.AppImage DualSenseClient.zip.sha256 DualSenseClient-linux.zip.sha256 DualSenseClient.AppImage.sha256 --prerelease --title "DualSenseClient ($tag)" --notes "$notes" --target $branch
+          gh release create $tag DualSenseClient.zip DualSenseClient-linux.zip DualSenseClient-win7-x86.zip .\publish\appimage\DualSenseClient.AppImage DualSenseClient.zip.sha256 DualSenseClient-linux.zip.sha256 DualSenseClient-win7-x86.zip.sha256 DualSenseClient.AppImage.sha256 --prerelease --title "DualSenseClient ($tag)" --notes "$notes" --target $branch
 
       - name: Create stable release
         id: create_stable
@@ -195,7 +202,7 @@ jobs:
           $notesArgs = if ([string]::IsNullOrEmpty($changelog)) { @("--generate-notes") } else { @("--notes", $changelog) }
 
           Write-Host "Creating stable draft release..."
-          gh release create $tag DualSenseClient.zip DualSenseClient-linux.zip .\publish\appimage\DualSenseClient.AppImage DualSenseClient.zip.sha256 DualSenseClient-linux.zip.sha256 DualSenseClient.AppImage.sha256 --draft @notesArgs --title "DualSenseClient ($tag)" --target $branch
+          gh release create $tag DualSenseClient.zip DualSenseClient-linux.zip DualSenseClient-win7-x86.zip .\publish\appimage\DualSenseClient.AppImage DualSenseClient.zip.sha256 DualSenseClient-linux.zip.sha256 DualSenseClient-win7-x86.zip.sha256 DualSenseClient.AppImage.sha256 --draft @notesArgs --title "DualSenseClient ($tag)" --target $branch
           Write-Host "Stable draft release created! Go to GitHub to publish it."
 
       - name: Trigger changelog data update
