@@ -2,9 +2,10 @@
 """
 Native Library Fetcher
 
-Downloads the HIDAPI Windows binary (x64/hidapi.dll from the libusb/hidapi release
-archive) into DualSenseClient.Hid/native/win-x64 and records its release tag in
-native/version.txt. Linux uses the system libhidapi-hidraw library
+Downloads the HIDAPI Windows binaries (x64/hidapi.dll and x86/hidapi.dll from the
+libusb/hidapi release archive) into DualSenseClient.Hid/native/win-x64 and
+native/win-x86 and records the release tag in native/version.txt. The x86 binary is
+only needed by the 32-bit Windows 7 build. Linux uses the system libhidapi-hidraw library
 (e.g. libhidapi-hidraw0) instead of a bundled binary.
 """
 
@@ -16,13 +17,13 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-PLATFORMS = ("win-x64", "linux-x64")
+PLATFORMS = ("win-x64", "win-x86", "linux-x64")
 
 HIDAPI_REPO = "libusb/hidapi"
 HIDAPI_TAG = "hidapi-0.15.0"
 HIDAPI_DESTINATION = Path("source") / "DualSenseClient.Hid" / "native"
 HIDAPI_WIN_ASSET = "hidapi-win.zip"
-HIDAPI_WIN_MEMBER = "x64/hidapi.dll"
+HIDAPI_WIN_MEMBERS = {"win-x64": "x64/hidapi.dll", "win-x86": "x86/hidapi.dll"}
 HIDAPI_WIN_BINARY = "hidapi.dll"
 
 
@@ -85,7 +86,7 @@ def main() -> int:
 def fetch_hidapi_library(
     platform: str, repo: str, tag: str, destination: Path, force: bool = False
 ) -> Path | None:
-    if platform != "win-x64":
+    if platform not in HIDAPI_WIN_MEMBERS:
         logging.info(
             "Skipping hidapi %s: Linux uses the system libhidapi-hidraw library "
             "(e.g. sudo apt install libhidapi-hidraw0)",
@@ -93,6 +94,7 @@ def fetch_hidapi_library(
         )
         return None
 
+    member = HIDAPI_WIN_MEMBERS[platform]
     url = f"https://github.com/{repo}/releases/download/{tag}/{HIDAPI_WIN_ASSET}"
 
     target_dir = destination / platform
@@ -111,13 +113,13 @@ def fetch_hidapi_library(
 
         logging.info("Extracting %s", archive_path.name)
         with zipfile.ZipFile(archive_path) as archive:
-            if HIDAPI_WIN_MEMBER not in archive.namelist():
+            if member not in archive.namelist():
                 raise FileNotFoundError(
-                    f"'{HIDAPI_WIN_MEMBER}' not found in {HIDAPI_WIN_ASSET}. Archive contains: "
+                    f"'{member}' not found in {HIDAPI_WIN_ASSET}. Archive contains: "
                     f"{', '.join(archive.namelist())}"
                 )
 
-            with archive.open(HIDAPI_WIN_MEMBER) as source:
+            with archive.open(member) as source:
                 with open(target_binary, "wb") as target:
                     shutil.copyfileobj(source, target)
 

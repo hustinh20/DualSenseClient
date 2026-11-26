@@ -22,6 +22,12 @@ internal static class HidNativeLibrary
     private const string WinX64Resource = "hidapi.win-x64.dll";
 
     /// <summary>
+    /// Embedded resource name of the Windows x86 native library, used by the
+    /// 32-bit Windows 7 build.
+    /// </summary>
+    private const string WinX86Resource = "hidapi.win-x86.dll";
+
+    /// <summary>
     /// Embedded resource name of the Linux x64 native library, when vendored.
     /// </summary>
     private const string LinuxX64Resource = "hidapi.linux-x64.so";
@@ -93,7 +99,7 @@ internal static class HidNativeLibrary
     private static IntPtr Load()
     {
         bool windows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-        string resourceName = windows ? WinX64Resource : LinuxX64Resource;
+        string resourceName = windows ? WindowsResourceName() : LinuxX64Resource;
         using (Stream? stream = typeof(HidNativeLibrary).Assembly.GetManifestResourceStream(resourceName))
         {
             if (stream is not null)
@@ -121,6 +127,14 @@ internal static class HidNativeLibrary
 
         return IntPtr.Zero;
     }
+
+    /// <summary>
+    /// Selects the embedded Windows library matching the bitness of the current process,
+    /// since a 32-bit process cannot load the x64 binary.
+    /// </summary>
+    /// <returns>The embedded resource name for the current process architecture.</returns>
+    private static string WindowsResourceName() =>
+        RuntimeInformation.ProcessArchitecture == Architecture.X86 ? WinX86Resource : WinX64Resource;
 
     /// <summary>
     /// Extracts the embedded native library to a temporary file and loads it into

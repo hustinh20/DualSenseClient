@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFrameworks>net10.0;net6.0</TargetFrameworks>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -24,6 +24,13 @@
     <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
         <EmbeddedResource Include="native\win-x64\hidapi.dll">
             <LogicalName>hidapi.win-x64.dll</LogicalName>
+        </EmbeddedResource>
+    </ItemGroup>
+
+    <!-- The 32-bit Windows 7 build needs the x86 binary; other builds embed it only when it was fetched. -->
+    <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows')) And ('$(RuntimeIdentifier)' == 'win-x86' Or Exists('native\win-x86\hidapi.dll'))">
+        <EmbeddedResource Include="native\win-x86\hidapi.dll">
+            <LogicalName>hidapi.win-x86.dll</LogicalName>
         </EmbeddedResource>
     </ItemGroup>
 
