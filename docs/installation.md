@@ -7,6 +7,14 @@
     - Windows 10 or later
     - [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) — the Windows build is framework-dependent
 
+=== "Windows 7 (32-bit)"
+
+    - Windows 7 SP1, 32-bit or 64-bit
+    - The Windows update KB3063858 (or the older KB2533623), which .NET 6 needs on Windows 7
+    - No .NET installation required (self-contained build)
+
+    The Windows 7 build runs on .NET 6, the newest .NET that still starts on Windows 7, which is no longer supported by Microsoft. It offers the controller features (lighting, LEDs, profiles, rumble, adaptive triggers, special actions) but **no audio playback, audio forwarding, special-action sounds or audio-reactive lighting**, and **no emulation** or **controller hiding**, because usbip-win2 and HidHide require Windows 10. It has not been tested on real Windows 7 hardware yet. On a 64-bit Windows 10 or later machine, use the regular Windows build instead.
+
 === "Linux"
 
     - No .NET installation required (self-contained build)
@@ -33,6 +41,14 @@ You will also need a **PlayStation 5 DualSense controller**, connected via wired
     2. Extract the archive to your preferred location
     3. Run `DualSenseClient.exe`
     4. Connect your DualSense controller and start customizing
+
+=== "Windows 7 (32-bit)"
+
+    1. Download `DualSenseClient-win7-x86.zip` from the [releases page](https://github.com/DualSenseClient/DualSenseClient/releases)
+    2. Extract the archive to your preferred location
+    3. Run `DualSenseClient.exe`
+
+    The in-app updater keeps this build on the Windows 7 download.
 
 === "Linux"
 

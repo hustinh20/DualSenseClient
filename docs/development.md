@@ -12,7 +12,28 @@ dotnet build
 dotnet test
 ```
 
-Releases are produced automatically by CI for Windows (zip) and Linux (zip and AppImage).
+Releases are produced automatically by CI for Windows (zip), Windows 7 32-bit (zip) and Linux (zip and AppImage).
+
+The projects target both `net10.0` and `net6.0`. `net6.0` only exists for the 32-bit Windows 7 build, so run the app with the main framework:
+
+```bash
+dotnet run -f net10.0 --project source/DualSenseClient.GUI/DualSenseClient.GUI.csproj
+```
+
+### Windows 7 build
+
+.NET 6 is the newest runtime that starts on Windows 7, so the Windows 7 build compiles the same sources for `net6.0` against the last UI stack that supports it (Avalonia 11.3, FluentAvalonia 2.4, FluentIcons 1.2). On Windows, publish it with:
+
+```powershell
+python scripts/fetch_native_libraries.py win-x86
+dotnet publish -c Release -f net6.0 -r win-x86 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/win7 source/DualSenseClient.GUI/DualSenseClient.GUI.csproj
+```
+
+Keep both builds compiling when you change code:
+
+- **Views:** write AXAML for Avalonia 12 and FluentAvalonia 3 as usual. For `net6.0`, `source/DualSenseClient.GUI/Build/DownlevelXaml.cs` compiles rewritten copies (for example `FASettingsExpander` becomes `SettingsExpander`). If a new Avalonia 12 or FluentAvalonia 3 API breaks the `net6.0` XAML build, add a rule there instead of editing the views.
+- **Newer .NET APIs:** small backports of .NET 7–9 APIs (`Lock`, `ArgumentException.ThrowIfNullOrEmpty`, ...) live in `source/Compatibility/` and are compiled into the `net6.0` assemblies only. Add one there, or guard the code with `#if NET8_0_OR_GREATER` when no backport makes sense.
+- **Audio:** SoundFlow needs .NET 8, so the `net6.0` build leaves out audio playback and forwarding. Code that needs the SoundFlow `AudioEngine` is guarded with `#if NET8_0_OR_GREATER`, and `DualSense/Audio/Unavailable/` holds inert stand-ins for the types other code refers to.
 
 ## Hardware smoke tests
 

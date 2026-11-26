@@ -18,7 +18,7 @@ DualSense Client is an unofficial open-source management tool for the PlayStatio
 Do not apply patterns from other C# desktop projects:
 
 - This is **Avalonia 12**, not WPF, UWP, WinUI, or WinForms.
-- This is **.NET 10**. Do not downgrade target frameworks or use .NET Framework APIs.
+- This is **.NET 10**. Do not downgrade target frameworks or use .NET Framework APIs. The extra `net6.0` target exists only for the 32-bit Windows 7 build; see "Windows 7 build" in `docs/development.md`.
 - Controller I/O uses **HIDAPI**; emulation uses the built-in **USB/IP** engine, not ViGEmBus or host input APIs such as XInput or DirectInput.
 - Tests use **NUnit 5** and `Assert.That(...)`, not xUnit, MSTest, or FluentAssertions.
 - Settings are **lenient JSON with backup recovery**. Do not replace the loader with strict deserialization that rejects partially valid files.
@@ -54,7 +54,7 @@ Run all commands from the repository root. Use these scripts instead of hand-rol
 | Task                         | Command                                                                                                               |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Restore / build              | `dotnet restore` then `dotnet build DualSenseClient.sln`                                                              |
-| Run the app                  | `dotnet run --project source/DualSenseClient.GUI/DualSenseClient.GUI.csproj`                                          |
+| Run the app                  | `dotnet run -f net10.0 --project source/DualSenseClient.GUI/DualSenseClient.GUI.csproj`                               |
 | Run all tests                | `dotnet test tests/DualSenseClient.Tests/DualSenseClient.Tests.csproj`                                                |
 | Run a test class             | `dotnet test tests/DualSenseClient.Tests/DualSenseClient.Tests.csproj --filter "FullyQualifiedName~FileLogSinkTests"` |
 | Format changed files         | `python scripts/lint.py --changed`                                                                                    |
@@ -122,6 +122,7 @@ Where to start by task:
 - **Logging:** `private static readonly DualSenseClientLogger _log = DualSenseClientLogger.For("ClassName");` (the existing code often omits `private`). Use `_log.Error("...", ex)` inside catch blocks so the stack trace is preserved; reserve `LogExceptionDetails` for unhandled-exception and crash reports. Levels: Trace, Debug, Info, Warning, Error, Critical.
 - **Settings:** Add a section under `source/DualSenseClient.Settings/Sections/`, expose it from `Settings.cs` with a `[JsonPropertyName]` attribute and a default instance, and rely on the lenient deserializer to preserve valid values when JSON is missing or malformed. See `source/DualSenseClient.Settings/README.md`.
 - **Platform-specific code:** Gate features with `OperatingSystem.IsWindows()` / `OperatingSystem.IsLinux()` rather than compile-time symbols. Emulation, HidHide, touchpad mouse injection, and per-application audio loopback are Windows-only; Linux connects through BlueZ and system HIDAPI.
+- **Windows 7 (`net6.0`) build:** every project also targets `net6.0` with Avalonia 11.3 / FluentAvalonia 2.4 / FluentIcons 1.2. Keep it compiling: backport missing BCL APIs in `source/Compatibility/`, guard SoundFlow/audio code with `#if NET8_0_OR_GREATER`, and add AXAML API renames to `source/DualSenseClient.GUI/Build/DownlevelXaml.cs` rather than editing views per stack.
 - **Timing-sensitive code:** Audio forwarding, USB/IP pacing, and lightbar effects use clocks and schedulers. Preserve existing threading and timing patterns, and inject interfaces/`TimeProvider`-style abstractions so tests remain deterministic.
 
 ## Code Style
