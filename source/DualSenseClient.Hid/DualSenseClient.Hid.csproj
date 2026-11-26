@@ -27,8 +27,12 @@
         </EmbeddedResource>
     </ItemGroup>
 
-    <!-- The 32-bit Windows 7 build needs the x86 binary; other builds embed it only when it was fetched. -->
-    <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows')) And ('$(RuntimeIdentifier)' == 'win-x86' Or Exists('native\win-x86\hidapi.dll'))">
+    <!--
+        The x86 binary is only needed by the 32-bit Windows 7 build, so it is embedded whenever it was
+        fetched (fetch_native_libraries.py win-x86), on any build host. RuntimeIdentifier cannot gate this:
+        the SDK does not pass it on to referenced library projects.
+    -->
+    <ItemGroup Condition="Exists('native\win-x86\hidapi.dll')">
         <EmbeddedResource Include="native\win-x86\hidapi.dll">
             <LogicalName>hidapi.win-x86.dll</LogicalName>
         </EmbeddedResource>
